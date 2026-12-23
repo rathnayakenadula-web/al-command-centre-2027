@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>A/L COMMAND CENTRE 2027</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1020;--panel:#141c2f;--panel2:#1b2740;--text:#edf2ff;--muted:#9eabc4;--line:#293651;--accent:#79a7ff;--green:#61d6a5;--red:#ff7e86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#172747,#10182b);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:700}h1{font-size:21px;margin:5px 0}.sub{color:var(--muted);font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px;background:var(--bg);position:sticky;top:91px;z-index:2}
+nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px;white-space:nowrap}
+nav button.active,.primary{background:var(--accent);color:#081326;border-color:var(--accent);font-weight:700}
+main{padding:14px;max-width:900px;margin:auto}.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}
+.metric{font-size:25px;font-weight:750;margin-top:5px}.muted{color:var(--muted);font-size:12px}.section-title{font-size:17px;margin:7px 0 12px}
+input,select,textarea{width:100%;background:#0e1628;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);margin:5px 0 10px;font:inherit}
+label{font-size:12px;color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.smallbtn{padding:5px 8px;font-size:12px}.tag{color:var(--green);font-size:11px}.danger{color:var(--red)}
+.progress{height:8px;background:#27344c;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}
+.timer{font-size:44px;text-align:center;font-weight:800;padding:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:650px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav{justify-content:center}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">YOUR PERSONAL STUDY SYSTEM</div><h1>A/L COMMAND CENTRE 2027</h1><div class="sub">Combined Mathematics · Physics · Chemistry <span id="onlineState">· Offline-ready</span></div></header>
+<nav id="nav">
+<button class="active" data-page="overview">Overview</button><button data-page="tuition">Tuition</button><button data-page="plan">Daily Plan</button><button data-page="tasks">Tasks</button><button data-page="tracker">Study Tracker</button><button data-page="progress">Progress</button><button data-page="focus">Focus</button>
+</nav>
+<main>
+<section id="overview" class="page active">
+<h2 class="section-title">Overview</h2>
+<div class="grid">
+<div class="card"><div class="muted">Study hours recorded</div><div class="metric" id="hoursMetric">0.0</div></div>
+<div class="card"><div class="muted">Tasks completed</div><div class="metric" id="doneMetric">0</div></div>
+<div class="card"><div class="muted">Pending tasks</div><div class="metric" id="pendingMetric">0</div></div>
+<div class="card"><div class="muted">Exam countdown</div><div class="metric" id="countdown">Set date</div><div class="muted">Set your exam date in Settings below.</div></div>
+</div>
+<div class="card"><h3 class="section-title">Today's focus</h3><p class="muted">Choose one important task for each subject. Consistency beats a perfect timetable.</p><div id="todayTasks"></div></div>
+<div class="card"><h3 class="section-title">Settings</h3><label>Exam date</label><input type="date" id="examDate"><label>Daily study target (hours)</label><input type="number" id="targetHours" min="1" max="18" value="8"><button class="btn primary" onclick="saveSettings()">Save settings</button></div>
+</section>
+<section id="tuition" class="page"><h2 class="section-title">Tuition timetable</h2><div class="muted">2027 classes only · Friday excluded as requested</div><div id="tuitionList"></div></section>
+<section id="plan" class="page"><h2 class="section-title">Personal study plan</h2><div class="card"><label>Day</label><select id="planDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><label>Start time</label><input id="planStart" type="time"><label>End time</label><input id="planEnd" type="time"><label>Activity</label><input id="planActivity" placeholder="e.g. Physics mechanics revision"><label>Subject</label><select id="planSubject"><option>Combined Mathematics</option><option>Physics</option><option>Chemistry</option><option>General</option></select><button class="btn primary" onclick="addPlan()">Add to plan</button></div><div id="planList" class="card"></div></section>
+<section id="tasks" class="page"><h2 class="section-title">Tasks & deadlines</h2><div class="card"><label>Task</label><input id="taskName" placeholder="What needs to be done?"><div class="row"><div><label>Subject</label><select id="taskSubject"><option>Combined Mathematics</option><option>Physics</option><option>Chemistry</option><option>General</option></select></div><div><label>Due date</label><input type="date" id="taskDue"></div></div><div class="row"><div><label>Priority</label><select id="taskPriority"><option>High</option><option>Medium</option><option>Low</option></select></div><div><label>&nbsp;</label><button class="btn primary" onclick="addTask()">Add task</button></div></div></div><div id="taskList" class="card"></div></section>
+<section id="tracker" class="page"><h2 class="section-title">Study tracker</h2><div class="card"><label>Subject</label><select id="logSubject"><option>Combined Mathematics</option><option>Physics</option><option>Chemistry</option></select><label>Topic</label><input id="logTopic" placeholder="Topic studied"><div class="row"><div><label>Start</label><input type="time" id="logStart"></div><div><label>End</label><input type="time" id="logEnd"></div></div><label>Study method</label><select id="logMethod"><option>Active recall</option><option>Past papers</option><option>Pomodoro</option><option>Reading / notes</option><option>Problem solving</option></select><button class="btn primary" onclick="addLog()">Save study session</button></div><div id="logList" class="card"></div></section>
+<section id="progress" class="page"><h2 class="section-title">Subject progress</h2><div id="progressList"></div></section>
+<section id="focus" class="page"><h2 class="section-title">Focus timer</h2><div class="card"><div class="timer" id="timer">25:00</div><div class="row"><button class="btn primary" onclick="startTimer()">Start</button><button class="btn" onclick="pauseTimer()">Pause</button><button class="btn" onclick="resetTimer()">Reset</button></div><p class="muted" style="text-align:center">25 minutes focus · 5 minutes break. Keep the app open while using the timer.</p></div></section>
+<footer>Saved on this device · Offline mode supported · Export your data regularly</footer>
+</main>
+<script>
+const defaults={
+tuition:[
+["Monday","Chemistry","Chemistry Level Up Paper Writing","08:00","13:00"],
+["Monday","Chemistry","Chemistry Level Up Paper Live Discussion","13:00","16:00"],
+["Monday","Chemistry","Chemistry Speed Revision Online","17:00","21:00"],
+["Tuesday","Physics","Physics Revision Day 1","08:00","13:00"],
+["Tuesday","Physics","Physics Practical + Essay Night Online","18:00","23:00"],
+["Wednesday","Physics","Physics Speed Revision Online","08:00","13:00"],
+["Wednesday","Physics","Physics Revision Online Day 2","17:00","22:00"],
+["Thursday","Chemistry","Chemistry Kandy Revision + Online","08:00","16:00"],
+["Thursday","Physics","Physics Level Up Paper Writing (Day 1)","18:00","23:00"],
+["Saturday","Chemistry","Chemistry Revision Extra Class Online","18:00","22:00"]],
+plans:[],tasks:[],logs:[],progress:[
+{subject:"Combined Mathematics",total:0,done:0},{subject:"Physics",total:0,done:0},{subject:"Chemistry",total:0,done:0}],
+settings:{examDate:"",target:8}
+};
+let data;try{data=JSON.parse(localStorage.getItem("alcc2027"))||structuredClone(defaults)}catch(e){data=JSON.parse(JSON.stringify(defaults))}
+function save(){localStorage.setItem("alcc2027",JSON.stringify(data));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.page).classList.add("active")});
+function render(){
+document.getElementById("tuitionList").innerHTML=data.tuition.map(x=>`<div class="item"><b>${x[0]} · ${x[1]}</b><div>${esc(x[2])}</div><div class="muted">${x[3]}–${x[4]}</div></div>`).join("");
+document.getElementById("planList").innerHTML=data.plans.map((x,i)=>`<div class="item"><b>${esc(x.day)} · ${esc(x.activity)}</b><div class="muted">${x.start}–${x.end} · ${esc(x.subject)}</div><button class="btn smallbtn" onclick="removeItem('plans',${i})">Delete</button></div>`).join("")||'<p class="muted">No personal study blocks yet.</p>';
+document.getElementById("taskList").innerHTML=data.tasks.map((x,i)=>`<div class="item"><div class="row"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.subject)} · Due ${x.due||"not set"} · ${x.priority}</div><span class="tag">${x.done?"Completed":"Pending"}</span></div><div style="flex:0 0 auto"><button class="btn smallbtn" onclick="toggleTask(${i})">${x.done?"Undo":"Done"}</button> <button class="btn smallbtn" onclick="removeItem('tasks',${i})">×</button></div></div></div>`).join("")||'<p class="muted">No tasks added yet.</p>';
+document.getElementById("logList").innerHTML=data.logs.slice().reverse().map(x=>`<div class="item"><b>${esc(x.subject)} · ${esc(x.topic)}</b><div class="muted">${x.date} · ${x.start}–${x.end} · ${esc(x.method)} · ${x.hours.toFixed(2)} h</div></div>`).join("")||'<p class="muted">No study sessions recorded yet.</p>';
+document.getElementById("progressList").innerHTML=data.progress.map((x,i)=>`<div class="card"><b>${x.subject}</b><div class="row"><div><label>Total topics</label><input type="number" min="0" value="${x.total}" onchange="setProgress(${i},'total',this.value)"></div><div><label>Completed topics</label><input type="number" min="0" value="${x.done}" onchange="setProgress(${i},'done',this.value)"></div></div><div class="progress"><span style="width:${x.total?Math.min(100,100*x.done/x.total):0}%"></span></div><div class="muted">${x.total?Math.round(100*x.done/x.total):0}% complete</div></div>`).join("");
+let hours=data.logs.reduce((a,x)=>a+x.hours,0);document.getElementById("hoursMetric").textContent=hours.toFixed(1);document.getElementById("doneMetric").textContent=data.tasks.filter(x=>x.done).length;document.getElementById("pendingMetric").textContent=data.tasks.filter(x=>!x.done).length;
+let d=data.settings.examDate;document.getElementById("examDate").value=d||"";document.getElementById("targetHours").value=data.settings.target||8;document.getElementById("countdown").textContent=d?Math.max(0,Math.ceil((new Date(d+"T00:00:00")-new Date().setHours(0,0,0,0))/86400000))+" days":"Set date";
+document.getElementById("todayTasks").innerHTML=data.tasks.filter(x=>!x.done).slice(0,4).map(x=>`<div class="item">${esc(x.name)} <span class="muted">· ${esc(x.subject)}</span></div>`).join("")||'<p class="muted">No pending tasks. Add a task to get started.</p>';
+}
+function addPlan(){let activity=planActivity.value.trim();if(!activity)return;data.plans.push({day:planDay.value,start:planStart.value,end:planEnd.value,activity,subject:planSubject.value});planActivity.value="";save()}
+function addTask(){let name=taskName.value.trim();if(!name)return;data.tasks.push({name,subject:taskSubject.value,due:taskDue.value,priority:taskPriority.value,done:false});taskName.value="";save()}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save()}
+function removeItem(k,i){data[k].splice(i,1);save()}
+function addLog(){let s=logStart.value,e=logEnd.value,t=logTopic.value.trim();if(!s||!e||!t){alert("Enter a topic, start time and end time.");return}let [sh,sm]=s.split(":").map(Number),[eh,em]=e.split(":").map(Number);let mins=eh*60+em-(sh*60+sm);if(mins<=0)mins+=1440;data.logs.push({date:new Date().toISOString().slice(0,10),subject:logSubject.value,topic:t,start:s,end:e,method:logMethod.value,hours:mins/60});logTopic.value="";save()}
+function setProgress(i,k,v){data.progress[i][k]=Math.max(0,Number(v)||0);if(data.progress[i].done>data.progress[i].total)data.progress[i].done=data.progress[i].total;save()}
+function saveSettings(){data.settings.examDate=examDate.value;data.settings.target=Number(targetHours.value)||8;save();alert("Settings saved on this device.")}
+let timerSeconds=1500,timerInterval=null;function showTimer(){timer.textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0")}
+function startTimer(){if(timerInterval)return;timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;showTimer()}else{clearInterval(timerInterval);timerInterval=null;alert("Focus session complete. Take a short break.")}},1000)}
+function pauseTimer(){clearInterval(timerInterval);timerInterval=null}function resetTimer(){pauseTimer();timerSeconds=1500;showTimer()}
+window.addEventListener("online",()=>onlineState.textContent="· Online");window.addEventListener("offline",()=>onlineState.textContent="· Offline");onlineState.textContent=navigator.onLine?"· Online":"· Offline";
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>

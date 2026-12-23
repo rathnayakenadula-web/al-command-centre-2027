@@ -3,15 +3,15 @@
   "short_name": "A/L Centre",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
+  "background_color": "#080d19",
   "theme_color": "#0b1020",
-  "description": "Personal A/L study dashboard",
+  "description": "Personal A/L study management system",
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
